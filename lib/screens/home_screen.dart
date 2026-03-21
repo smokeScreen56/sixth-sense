@@ -16,11 +16,25 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+
+  List<Map<String, String>> soundHistory = [
+    {"name": "Siren", "priority": "High"},
+    {"name": "Baby Cry", "priority": "Medium"},
+    {"name": "Car Horn", "priority": "Low"},
+  ];
+
   bool isListening = false;
 
   void toggleListening() {
     setState(() {
       isListening = !isListening;
+
+      if (isListening) {
+        soundHistory.insert(0, {
+          "name": "Random Sound",
+          "priority": "Low"
+        });
+      }
     });
   }
 
@@ -58,7 +72,32 @@ class _HomeScreenState extends State<HomeScreen> {
 
             SoundVisualizer(isListening: isListening),
 
-            const Spacer(),
+            const SizedBox(height: 20),
+
+            const Text(
+              "Recent Sounds",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+
+            const SizedBox(height: 10),
+
+            Expanded(
+              child: ListView.builder(
+                itemCount: soundHistory.length,
+                itemBuilder: (context, index) {
+                  final sound = soundHistory[index];
+
+                  return Card(
+                    margin: const EdgeInsets.symmetric(vertical: 6),
+                    child: ListTile(
+                      leading: const Icon(Icons.volume_up),
+                      title: Text(sound["name"]!),
+                      subtitle: Text("Priority: ${sound["priority"]}"),
+                    ),
+                  );
+                },
+              ),
+            ),
 
             Center(
               child: ElevatedButton(
